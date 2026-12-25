@@ -13,7 +13,6 @@
         :root {
             --glass-bg: rgba(255, 255, 255, 0.05);
             --theme-color: #8b5cf6;
-            /* Tirth's Purple Theme */
             --bg-color: #000000;
             --card-bg: #000000;
             --font-unbounded: "Unbounded", ui-sans-serif, system-ui, sans-serif;
@@ -130,7 +129,7 @@
 <body class="antialiased">
 
     <div class="fixed top-5 left-5 z-50">
-        <a href="#" class="nav-btn">
+        <a href="../../index.html" class="nav-btn">
             <i class="fas fa-code"></i>
             <span>Portfolio</span>
         </a>
@@ -154,12 +153,12 @@
                 <div class="relative px-6 pb-8 -mt-12 flex flex-col items-center text-center z-10">
 
                     <div class="mb-4">
-                        <img id="profileImage" src="https://github.com/nikjhilrathore1.png" alt="Profile"
+                        <img id="profileImage" src="https://github.com/nikhilrathore1.png" alt="Nikhil Rathore"
                             class="w-[110px] h-[110px] rounded-full profile-image object-cover bg-black">
                     </div>
 
                     <h1 class="text-2xl font-bold text-white tracking-wide">Nikhil Rathore</h1>
-                    <p class="text-purple-400 text-sm mt-1 font-medium">@nikjhilrathore1</p>
+                    <p class="text-purple-400 text-sm mt-1 font-medium">@nikhilrathore1</p>
                     <div class="mt-3 px-4 py-1.5 rounded-full bg-purple-900/20 border border-purple-500/20">
                         <p class="text-gray-300 text-xs tracking-wider uppercase font-semibold">Full Stack Developer</p>
                     </div>
@@ -177,7 +176,7 @@
 
                     <div class="mt-10 w-full pt-6 border-t border-gray-800">
                         <p class="text-[10px] text-gray-600">
-                            © 2025 Nikhil Rathore. <br>
+                            © <span id="cardYear"></span> Nikhil Rathore. <br>
                             All Rights Reserved.
                         </p>
                     </div>
@@ -194,7 +193,7 @@
             socials: [
                 {
                     platform: "github",
-                    url: "https://github.com/nikjhilrathore1",
+                    url: "https://github.com/nikhilrathore1",
                     icon: "fab fa-github"
                 },
                 {
@@ -207,6 +206,8 @@
 
         // --- RENDER FUNCTION ---
         document.addEventListener('DOMContentLoaded', () => {
+
+            document.getElementById('cardYear').textContent = new Date().getFullYear();
 
             // 1. Render Skills
             const skillsBox = document.getElementById('skillsContainer');
@@ -223,6 +224,8 @@
                 const a = document.createElement('a');
                 a.href = link.url;
                 a.target = '_blank';
+                a.rel = 'noopener';
+                a.setAttribute('aria-label', link.platform === 'github' ? 'GitHub' : 'LinkedIn');
                 a.className = 'text-2xl text-gray-400 hover:text-white transition-all duration-300 hover:scale-110';
                 a.innerHTML = `<i class="${link.icon} hover:text-purple-400"></i>`;
                 socialsBox.appendChild(a);

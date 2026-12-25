@@ -6,54 +6,27 @@ class PortfolioApp {
         this.currentFilter = 'all';
         this.isMenuOpen = false;
         this.isDarkTheme = true;
-        this.loadingProgress = 0;
-
+        this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         this.initLoading();
+        this.init();
     }
 
     initLoading() {
-        // Add loading class to body
-        document.body.classList.add('loading');
-
-        // Wait for all resources to load
-        window.addEventListener('load', () => {
-            setTimeout(() => {
-                this.hideLoadingScreen();
-            }, 2000); // Reduced from 3000ms to 1500ms (1.5 seconds)
-        });
-    }
-
-    hideLoadingScreen() {
-        const loadingScreen = document.getElementById('loading-screen');
-        const body = document.body;
-
-        if (loadingScreen) {
-            // Initialize the app early so all elements are ready
-            setTimeout(() => {
-                this.init();
-            }, 500);
-
-            // Start hero section animations right after welcome animation completes (~1.4s)
-            // Welcome animation: last word starts at 0.75s + 0.6s duration = completes at 1.35s
-            setTimeout(() => {
-                body.classList.remove('loading'); // Make hero section visible
-                this.delayLandingAnimations(); // Start hero animations
-            }, 1400); // Start at 1.4s, right after welcome completes
-
-            // Add fade-out class to loading screen slightly after hero starts
-            setTimeout(() => {
-                loadingScreen.classList.add('fade-out');
-
-                // Remove loading screen from DOM after transition
-                setTimeout(() => {
-                    loadingScreen.remove();
-                }, 600);
-            }, 1600); // Start fading at 1.6s
-        } else {
-            // Fallback if loading screen element not found
-            body.classList.remove('loading');
-            this.init();
+        const screen = document.getElementById('loading-screen');
+        if (!screen || this.reduceMotion || location.hash) {
+            screen?.remove();
+            return;
         }
+
+        // Match the last welcome word without waiting for images or external assets.
+        screen.hidden = false;
+        document.body.classList.add('loading');
+        setTimeout(() => {
+            document.body.classList.remove('loading');
+            this.delayLandingAnimations();
+            screen.classList.add('fade-out');
+            setTimeout(() => screen.remove(), 400);
+        }, 1350);
     }
 
     delayLandingAnimations() {
@@ -96,28 +69,25 @@ class PortfolioApp {
     async init() {
         this.setupEventListeners();
         this.initTheme();
-        this.initTypingEffect();
+        if (!this.reduceMotion) this.initTypingEffect();
         this.initScrollAnimations();
-        this.initParallax();
+        if (!this.reduceMotion) this.initParallax();
         this.initActiveNavigation();
-        // this.init3DCardEffects();
-        this.init3DEffects();
+        this.updateNavbar();
         this.initAdvancedFeatures();
         this.setCurrentYear();
         await this.loadProjects();
         this.renderFilterButtons();
         this.renderProjects();
-
-        // Initialize EmailJS
-        this.initializeEmailJS();
     }
 
     setupEventListeners() {
         // Navigation
         document.addEventListener('click', (e) => {
-            if (e.target.matches('[href^="#"]')) {
+            const link = e.target.closest('.nav-link[href^="#"]');
+            if (link) {
                 e.preventDefault();
-                const targetId = e.target.getAttribute('href').substring(1);
+                const targetId = link.hash.slice(1);
 
                 // Close mobile menu if it's open when a nav link is clicked
                 if (this.isMenuOpen) {
@@ -145,11 +115,10 @@ class PortfolioApp {
             mobileMenuToggle.addEventListener('click', () => this.toggleMobileMenu());
         }
 
-        // Project filters
-        document.addEventListener('click', (e) => {
-            if (e.target.matches('.filter-btn')) {
-                this.setActiveFilter(e.target);
-                this.filterProjects(e.target.dataset.filter);
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && this.isMenuOpen) {
+                this.toggleMobileMenu();
+                mobileMenuToggle?.focus();
             }
         });
 
@@ -189,7 +158,7 @@ class PortfolioApp {
 
             window.scrollTo({
                 top: targetPosition,
-                behavior: 'smooth'
+                behavior: this.reduceMotion ? 'instant' : 'smooth'
             });
         }
     }
@@ -207,12 +176,17 @@ class PortfolioApp {
         // Smooth scroll to top
         window.scrollTo({
             top: 0,
-            behavior: 'smooth'
+            behavior: this.reduceMotion ? 'instant' : 'smooth'
         });
     }
 
     initTheme() {
-        const savedTheme = localStorage.getItem('theme');
+        let savedTheme;
+        try {
+            savedTheme = localStorage.getItem('theme');
+        } catch {
+            // Browsers can disable site storage. Use the device preference instead.
+        }
         if (savedTheme) {
             this.isDarkTheme = savedTheme === 'dark';
         } else {
@@ -226,6 +200,11 @@ class PortfolioApp {
     toggleTheme() {
         this.isDarkTheme = !this.isDarkTheme;
         this.applyTheme();
+        try {
+            localStorage.setItem('theme', this.isDarkTheme ? 'dark' : 'light');
+        } catch {
+            // The theme still works for this visit.
+        }
     }
 
     applyTheme() {
@@ -237,39 +216,30 @@ class PortfolioApp {
             if (themeToggle) {
                 themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
             }
-            // Set dark theme profile picture with smooth transition
-            if (profileImage) {
-                this.switchProfileImage(profileImage, './assets/ele/profile_pic.png', 'Tirth Patel - Developer Illustration (Dark Theme)', 'brightness(0.7) contrast(1.1) hue-rotate(0) saturate(1)');
-                // this.switchProfileImage(profileImage, './assets/ele/profile1.jpg', 'Tirth Patel - Developer Illustration (Dark Theme)', 'brightness(0.7) contrast(1.1) hue-rotate(0) saturate(1)');
-                // this.switchProfileImage(profileImage, './assets/ele/profile_pic.jpg', 'Tirth Patel - Developer Illustration (Dark Theme)', 'none');
-
-            }
         } else {
             document.documentElement.setAttribute('data-theme', 'light');
             if (themeToggle) {
                 themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
             }
-            // Set light theme profile picture with smooth transition
-            if (profileImage) {
-                // this.switchProfileImage(profileImage, './assets/ele/profile_graba1.jpg', 'Tirth Patel - Developer Illustration (Light Theme)', 'none');
-                this.switchProfileImage(profileImage, './assets/ele/profile2.jpg', 'Tirth Patel - Developer Illustration (Light Theme)', 'none');
-            }
         }
-        
-        // Store theme preference
-        localStorage.setItem('theme', this.isDarkTheme ? 'dark' : 'light');
+
+        if (profileImage) {
+            const source = this.isDarkTheme ? './assets/ele/profile_pic.png' : './assets/ele/profile2.jpg';
+            this.switchProfileImage(profileImage, source, this.isDarkTheme ? 'brightness(0.7) contrast(1.1)' : 'none');
+        }
     }
 
-    switchProfileImage(imageElement, newSrc, newAlt, filterStyle = 'none') {
+    switchProfileImage(imageElement, newSrc, filterStyle) {
         // Create a smooth cross-fade effect
         imageElement.style.opacity = '0.3';
         
         // Pre-load the new image to ensure smooth transition
         const newImage = new Image();
+        this.pendingPortrait = newImage;
         newImage.onload = () => {
-            // Change the source, alt text, and filter
+            if (this.pendingPortrait !== newImage) return;
+            // Keep the HTML alt text when changing the portrait
             imageElement.src = newSrc;
-            imageElement.alt = newAlt;
             imageElement.style.filter = filterStyle;
             
             // Fade back in
@@ -279,6 +249,7 @@ class PortfolioApp {
         };
         
         newImage.onerror = () => {
+            if (this.pendingPortrait !== newImage) return;
             // Fallback: if image fails to load, just fade back to original
             console.warn(`Failed to load profile image: ${newSrc}`);
             setTimeout(() => {
@@ -291,19 +262,14 @@ class PortfolioApp {
     }
 
     toggleMobileMenu() {
-        this.isMenuOpen = !this.isMenuOpen;
-        const navMenu = document.querySelector('.nav-menu');
-        const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+        const menu = document.getElementById('navMenu');
+        const toggle = document.getElementById('mobileMenuToggle');
+        if (!menu || !toggle) return;
 
-        if (navMenu && mobileMenuToggle) {
-            if (this.isMenuOpen) {
-                navMenu.style.display = 'flex';
-                mobileMenuToggle.classList.add('active');
-            } else {
-                navMenu.style.display = 'none';
-                mobileMenuToggle.classList.remove('active');
-            }
-        }
+        this.isMenuOpen = !this.isMenuOpen;
+        menu.classList.toggle('open', this.isMenuOpen);
+        toggle.classList.toggle('active', this.isMenuOpen);
+        toggle.setAttribute('aria-expanded', String(this.isMenuOpen));
     }
 
     initTypingEffect() {
@@ -361,6 +327,8 @@ class PortfolioApp {
     }
 
     initScrollAnimations() {
+        if (this.reduceMotion || !('IntersectionObserver' in window)) return;
+        document.body.classList.add('reveal-enabled');
         // Enhanced Intersection Observer for scroll animations (one-time only)
         const scrollObserverOptions = {
             threshold: [0, 0.1, 0.25, 0.5, 0.75, 1],
@@ -415,9 +383,6 @@ class PortfolioApp {
             scrollObserver.observe(element);
         });
 
-        // Parallax effect observer
-        this.initParallaxScrollEffects();
-
         // Progressive project card animations
         this.initProjectCardAnimations();
     }
@@ -442,39 +407,6 @@ class PortfolioApp {
                 return (i + 1) * 150; // 150ms between each staggered element
             }
         }
-        return 0;
-    }
-
-    initParallaxScrollEffects() {
-        // Enhanced parallax effects
-        const parallaxElements = document.querySelectorAll('.parallax-slow, .parallax-medium, .parallax-fast');
-
-        const parallaxObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    window.addEventListener('scroll', () => this.updateParallaxElement(entry.target));
-                }
-            });
-        }, { rootMargin: '0px 0px -100px 0px' });
-
-        parallaxElements.forEach(element => {
-            parallaxObserver.observe(element);
-        });
-    }
-
-    updateParallaxElement(element) {
-        const rect = element.getBoundingClientRect();
-        const speed = this.getParallaxSpeed(element);
-        const yPos = rect.top * speed;
-
-        // Apply transform with GPU acceleration
-        element.style.transform = `translate3d(0, ${yPos}px, 0)`;
-    }
-
-    getParallaxSpeed(element) {
-        if (element.classList.contains('parallax-slow')) return -0.2;
-        if (element.classList.contains('parallax-medium')) return -0.4;
-        if (element.classList.contains('parallax-fast')) return -0.6;
         return 0;
     }
 
@@ -558,7 +490,7 @@ class PortfolioApp {
         // this.initMagneticHover();
 
         // Initialize scroll-triggered counter animations
-        this.initCounterAnimations();
+        if (!this.reduceMotion && 'IntersectionObserver' in window) this.initCounterAnimations();
 
         // Add morphing backgrounds
         this.initMorphingBackgrounds();
@@ -588,12 +520,13 @@ class PortfolioApp {
     }
 
     initCounterAnimations() {
-        const statNumbers = document.querySelectorAll('.stat-number');
+        const statNumbers = document.querySelectorAll('.stat-number:not([data-static])');
 
         const counterObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     const target = entry.target;
+                    counterObserver.unobserve(target);
                     const finalValue = target.textContent;
 
                     // Animate only numeric values
@@ -657,18 +590,7 @@ class PortfolioApp {
         const navbar = document.querySelector('.navbar');
         if (!navbar) return;
 
-        if (window.scrollY > 500) {
-            // navbar.style.background = 'rgba(10, 10, 10, 0.95)';
-            // navbar.style.backdropFilter = 'blur(20px)';
-            navbar.classList.add('scrolled');
-
-
-        } else {
-            // navbar.style.background = 'rgba(255, 255, 255, 0.05)';
-            // navbar.style.backdropFilter = 'blur(20px)';
-            navbar.classList.remove('scrolled');
-
-        }
+        navbar.classList.toggle('scrolled', window.scrollY > 500);
     }
 
     initActiveNavigation() {
@@ -807,6 +729,7 @@ class PortfolioApp {
     async loadProjects() {
         try {
             const response = await fetch('./assets/config/projects.json');
+            if (!response.ok) throw new Error('Projects unavailable');
             const data = await response.json();
             this.projects = data.projects;
             this.categories = data.categories || [
@@ -858,12 +781,10 @@ class PortfolioApp {
                     button.textContent = category.name;
                 }
 
-                button.addEventListener('click', (e) => {
-                    // Remove active class from all buttons
-                    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-                    // Add active class to clicked button
-                    e.target.classList.add('active');
-                    // Filter projects
+                button.setAttribute('aria-pressed', String(category.id === this.currentFilter));
+                button.addEventListener('click', () => {
+                    if (this.currentFilter === category.id) return;
+                    this.setActiveFilter(button);
                     this.filterProjects(category.id);
                 });
 
@@ -893,14 +814,8 @@ class PortfolioApp {
             projectsGrid.appendChild(projectCard);
         });
 
-        // Re-initialize enhanced scroll effects and 3D card effects
-        setTimeout(() => {
-            // this.init3DCardEffects();
-            this.init3DEffects();
-            if (this.observeProjectCards) {
-                this.observeProjectCards();
-            }
-        }, 500); // Increased delay to ensure cards are fully rendered
+        this.init3DEffects();
+        this.observeProjectCards?.();
     }
 
     createProjectCard(project, index = 0) {
@@ -915,15 +830,15 @@ class PortfolioApp {
             `<span class="tag">${tech}</span>`
         ).join('');
 
-        // Default image if none provided
-        const projectImage = project.image || 'assets/default-project.png';
+        const image = project.image
+            ? `<img src="${project.image}" alt="${project.title}" class="project-image" loading="lazy" onerror="this.remove()">`
+            : '';
 
         // Generate buttons based on project configuration
         const buttons = this.generateProjectButtons(project);
 
         card.innerHTML = `
-            <img src="${projectImage}" alt="${project.title}" class="project-image parallax-slow" loading="lazy" 
-                 onerror="this.src='https://via.placeholder.com/400x200/1a1a2e/6366f1?text=${encodeURIComponent(project.title)}'">
+            ${image}
             <div class="project-content">
                 <div class="project-header">
                     <h3>${project.title}</h3>
@@ -982,93 +897,44 @@ class PortfolioApp {
     }
 
     setActiveFilter(activeBtn) {
-        document.querySelectorAll('.filter-btn').forEach(btn => {
-            btn.classList.remove('active');
+        document.querySelectorAll('.filter-btn').forEach(button => {
+            const active = button === activeBtn;
+            button.classList.toggle('active', active);
+            button.setAttribute('aria-pressed', String(active));
         });
-        activeBtn.classList.add('active');
     }
 
     filterProjects(filter) {
         this.currentFilter = filter;
-
-        // Count how many projects will be displayed with this filter
-        let filteredProjects = this.projects.filter(project => {
-            // First check if card should be displayed
-            if (project.displayCard === false) {
-                return false;
-            }
-            // Then check category filter
-            return filter === 'all' || project.category === filter;
-        });
-
-        // Get the projects grid element
-        const projectsGrid = document.getElementById('projectsGrid');
-
-        // Add or remove the 'few-cards' class based on project count and filter
-        if (projectsGrid) {
-            if (filter !== 'all' && filteredProjects.length < 3) {
-                projectsGrid.classList.add('few-cards');
-            } else {
-                projectsGrid.classList.remove('few-cards');
-            }
-        }
-
         this.renderProjects();
     }
 
-    handleContactForm(e) {
-        e.preventDefault();
+    async handleContactForm(event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const submit = form.querySelector('button[type="submit"]');
+        if (submit.disabled) return;
+        const label = submit.innerHTML;
+        submit.disabled = true;
+        submit.textContent = 'Sending…';
 
-        const submitBtn = e.target.querySelector('button[type="submit"]');
-        const originalText = submitBtn.innerHTML;
-
-        // Show loading state
-        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
-        submitBtn.disabled = true;
-
-        // Prepare form data for Netlify
-        const formData = new FormData(e.target);
-        const data = new URLSearchParams();
-
-        // Add form-name for Netlify
-        data.append('form-name', 'portfolio-contact');
-
-        // Add all form fields
-        for (const [key, value] of formData.entries()) {
-            data.append(key, value);
-        }
-
-        // Submit to Netlify
-        fetch('/', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-            },
-            body: data.toString()
-        })
-            .then(response => {
-                if (response.ok) {
-                    this.showNotification('Message sent successfully! I\'ll get back to you soon.', 'success');
-                    e.target.reset();
-                } else {
-                    throw new Error('Network response was not ok');
-                }
-            })
-            .catch((error) => {
-                console.error('Form submission failed:', error);
-                this.showNotification('❌ Failed to send message. Please try emailing me directly at rushiofficial1205@gmail.com', 'error');
-            })
-            .finally(() => {
-                // Restore button state
-                submitBtn.innerHTML = originalText;
-                submitBtn.disabled = false;
+        try {
+            const data = new URLSearchParams(new FormData(form));
+            data.set('form-name', form.getAttribute('name'));
+            const response = await fetch('/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: data.toString()
             });
-    }
-
-    // Remove EmailJS initialization since we're using Netlify forms
-    initializeEmailJS() {
-        // No longer needed with Netlify forms
-        console.log('Using Netlify forms for contact form submission');
+            if (!response.ok) throw new Error('Contact form submission failed');
+            form.reset();
+            window.location.assign(form.action);
+        } catch {
+            this.showNotification('Your message could not be sent. Please try again or use the Send Email link.', 'error');
+        } finally {
+            submit.innerHTML = label;
+            submit.disabled = false;
+        }
     }
 
     showNotification(message, type = 'info') {
@@ -1086,6 +952,7 @@ class PortfolioApp {
 
         const notification = document.createElement('div');
         notification.className = `notification ${type}`;
+        notification.setAttribute('role', type === 'error' ? 'alert' : 'status');
 
         // Always start at a reasonable top position (max 3 notifications visible)
         const maxTop = 20 + (2 * notificationHeight); // Max 3 notifications
@@ -1227,34 +1094,21 @@ class PortfolioApp {
     }
 
     init3DEffects() {
-        // Check if device supports hover (desktop) to avoid issues on mobile
-        if (!window.matchMedia('(hover: hover)').matches) {
-            console.log('Skipping 3D effects - touch device detected');
-            return; // Skip 3D effects on touch devices
-        }
+        if (this.reduceMotion || !window.matchMedia('(hover: hover)').matches) return;
 
-        const cards = document.querySelectorAll('.project-card');
-        console.log(`Initializing 3D effects for ${cards.length} project cards`);
-
-        cards.forEach((card, index) => {
-            // Remove any existing event listeners to prevent conflicts
-            const newCard = card.cloneNode(true);
-            card.parentNode.replaceChild(newCard, card);
-            
-            // Add event listeners to the new card
-            newCard.addEventListener('mouseenter', () => {
-                newCard.style.transition = 'transform all 400ms ease-in-out';
-                console.log(`Mouse enter on card ${index}`);
+        // renderProjects builds fresh cards. Bind once without replacing focused nodes.
+        document.querySelectorAll('.project-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transition = 'transform 400ms ease-in-out';
             });
 
-            newCard.addEventListener('mouseleave', () => {
-                newCard.style.transition = 'transform all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
-                newCard.style.setProperty('transform', 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px) scale(1)');
-                console.log(`Mouse leave on card ${index}`);
+            card.addEventListener('mouseleave', () => {
+                card.style.transition = 'transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+                card.style.setProperty('transform', 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px) scale(1)');
             });
 
-            newCard.addEventListener('mousemove', (e) => {
-                const cardRect = newCard.getBoundingClientRect();
+            card.addEventListener('mousemove', (e) => {
+                const cardRect = card.getBoundingClientRect();
                 const cardCenterX = cardRect.left + cardRect.width / 2;
                 const cardCenterY = cardRect.top + cardRect.height / 2;
 
@@ -1274,13 +1128,8 @@ class PortfolioApp {
 
                 // Apply transform with !important equivalent (direct style setting takes precedence)
                 const transformValue = `perspective(1500px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(${translateZ}px) scale(${scale})`;
-                newCard.style.setProperty('transform', transformValue, 'important');
+                card.style.setProperty('transform', transformValue, 'important');
 
-                // Log for debugging (remove after testing)
-                if (Math.random() < 0.01) { // Log only 1% of the time to avoid spam
-                    console.log(`Card ${index}: rotateX=${rotateX.toFixed(1)}, rotateY=${rotateY.toFixed(1)}, scale=${scale.toFixed(2)}`);
-                    console.log(`Transform applied: ${transformValue}`);
-                }
             });
         });
     }
@@ -1495,7 +1344,9 @@ document.addEventListener('DOMContentLoaded', () => {
 // Add some enhanced features
 class EnhancedFeatures {
     constructor() {
-        this.initCursorEffects();
+        if (window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+            this.initCursorEffects();
+        }
         this.initKeyboardNavigation();
         this.initAccessibility();
     }
@@ -1517,6 +1368,7 @@ class EnhancedFeatures {
             opacity: 0;
         `;
         document.body.appendChild(cursor);
+        document.body.classList.add('custom-pointer');
 
         document.addEventListener('mousemove', (e) => {
             cursor.style.left = e.clientX - 10 + 'px';
@@ -1549,17 +1401,6 @@ class EnhancedFeatures {
                 document.body.classList.add('keyboard-navigation');
             }
 
-            if (e.key === 'Escape') {
-                // Close any open modals or menus
-                const mobileMenu = document.querySelector('.nav-menu');
-                if (mobileMenu && window.getComputedStyle(mobileMenu).display !== 'none') {
-                    // Close mobile menu
-                    const app = window.portfolioApp;
-                    if (app && app.isMenuOpen) {
-                        app.toggleMobileMenu();
-                    }
-                }
-            }
         });
 
         document.addEventListener('mousedown', () => {
@@ -1568,31 +1409,6 @@ class EnhancedFeatures {
     }
 
     initAccessibility() {
-        // Add skip to content link
-        const skipLink = document.createElement('a');
-        skipLink.href = '#main-content';
-        skipLink.className = 'skip-link';
-        skipLink.textContent = '';
-        skipLink.style.cssText = `
-           
-        `;
-
-        skipLink.addEventListener('focus', () => {
-            skipLink.style.top = '6px';
-        });
-
-        skipLink.addEventListener('blur', () => {
-            skipLink.style.top = '-40px';
-        });
-
-        document.body.insertBefore(skipLink, document.body.firstChild);
-
-        // Add main content ID
-        const heroSection = document.getElementById('home');
-        if (heroSection) {
-            heroSection.id = 'main-content';
-        }
-
         // Improved focus indicators
         const focusStyles = `
             .keyboard-navigation *:focus {
