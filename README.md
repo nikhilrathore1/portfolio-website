@@ -11,7 +11,7 @@ My personal developer portfolio — a responsive, single-page site with dark/lig
   <img src="https://img.shields.io/badge/license-MIT-green?style=flat" alt="License">
 </p>
 
-> **Live Site:** [nikhil-portfolio.netlify.app](https://nikhilrathore-portfolio.netlify.app/)
+> **Live Site:** [nikhilrathore-portfolio.netlify.app](https://nikhilrathore-portfolio.netlify.app/)
 
 ## Features
 
@@ -29,18 +29,17 @@ My personal developer portfolio — a responsive, single-page site with dark/lig
 | Markup | HTML5, semantic elements |
 | Styling | Vanilla CSS (~3 600 lines), CSS custom properties, media queries |
 | Scripting | Vanilla JavaScript (ES6+), Intersection Observer, Fetch API |
-| Icons & Fonts | Font Awesome 6, Google Fonts (Poppins) |
+| Icons & Fonts | Font Awesome 6, Google Fonts (Inter and Space Grotesk) |
 | Forms | Netlify Forms |
 | Hosting | Netlify |
 
 ## Run Locally
 
-No build step — just open the file:
+Run a local HTTP server so the browser can load the project data.
 
 ```bash
 git clone https://github.com/nikhilrathore1/portfolio-website.git
 cd portfolio-website
-# open index.html in your browser, or use a local server:
 npx serve .
 ```
 

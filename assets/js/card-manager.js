@@ -327,8 +327,7 @@ class NexusCardManager {
      * Generate preview URL for the card
      */
     generatePreviewUrl() {
-        const baseUrl = window.location.origin + window.location.pathname;
-        return baseUrl.replace('nexus_card.html', '') + 'nexus_card.html';
+        return new URL('./assets/nexus-card/', document.baseURI).href;
     }
 
     /**
