@@ -15,12 +15,8 @@ class PortfolioApp {
         // Add loading class to body
         document.body.classList.add('loading');
 
-        // Wait for all resources to load
-        window.addEventListener('load', () => {
-            setTimeout(() => {
-                this.hideLoadingScreen();
-            }, 2000); // Reduced from 3000ms to 1500ms (1.5 seconds)
-        });
+        // Start the welcome animation without waiting for third-party assets.
+        this.hideLoadingScreen();
     }
 
     hideLoadingScreen() {
@@ -108,14 +104,12 @@ class PortfolioApp {
         this.renderFilterButtons();
         this.renderProjects();
 
-        // Initialize EmailJS
-        this.initializeEmailJS();
     }
 
     setupEventListeners() {
         // Navigation
         document.addEventListener('click', (e) => {
-            if (e.target.matches('[href^="#"]')) {
+            if (e.target.matches('.nav-link[href^="#"]')) {
                 e.preventDefault();
                 const targetId = e.target.getAttribute('href').substring(1);
 
@@ -145,11 +139,10 @@ class PortfolioApp {
             mobileMenuToggle.addEventListener('click', () => this.toggleMobileMenu());
         }
 
-        // Project filters
-        document.addEventListener('click', (e) => {
-            if (e.target.matches('.filter-btn')) {
-                this.setActiveFilter(e.target);
-                this.filterProjects(e.target.dataset.filter);
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && this.isMenuOpen) {
+                this.toggleMobileMenu();
+                mobileMenuToggle.focus();
             }
         });
 
@@ -212,7 +205,12 @@ class PortfolioApp {
     }
 
     initTheme() {
-        const savedTheme = localStorage.getItem('theme');
+        let savedTheme;
+        try {
+            savedTheme = localStorage.getItem('theme');
+        } catch {
+            // Storage may be disabled by the browser.
+        }
         if (savedTheme) {
             this.isDarkTheme = savedTheme === 'dark';
         } else {
@@ -239,9 +237,7 @@ class PortfolioApp {
             }
             // Set dark theme profile picture with smooth transition
             if (profileImage) {
-                this.switchProfileImage(profileImage, './assets/ele/profile_pic.png', 'Tirth Patel - Developer Illustration (Dark Theme)', 'brightness(0.7) contrast(1.1) hue-rotate(0) saturate(1)');
-                // this.switchProfileImage(profileImage, './assets/ele/profile1.jpg', 'Tirth Patel - Developer Illustration (Dark Theme)', 'brightness(0.7) contrast(1.1) hue-rotate(0) saturate(1)');
-                // this.switchProfileImage(profileImage, './assets/ele/profile_pic.jpg', 'Tirth Patel - Developer Illustration (Dark Theme)', 'none');
+                this.switchProfileImage(profileImage, './assets/ele/profile_pic.png', 'Nikhil Rathore', 'brightness(0.7) contrast(1.1) hue-rotate(0) saturate(1)');
 
             }
         } else {
@@ -251,13 +247,16 @@ class PortfolioApp {
             }
             // Set light theme profile picture with smooth transition
             if (profileImage) {
-                // this.switchProfileImage(profileImage, './assets/ele/profile_graba1.jpg', 'Tirth Patel - Developer Illustration (Light Theme)', 'none');
-                this.switchProfileImage(profileImage, './assets/ele/profile2.jpg', 'Tirth Patel - Developer Illustration (Light Theme)', 'none');
+                this.switchProfileImage(profileImage, './assets/ele/profile2.jpg', 'Nikhil Rathore', 'none');
             }
         }
         
         // Store theme preference
-        localStorage.setItem('theme', this.isDarkTheme ? 'dark' : 'light');
+        try {
+            localStorage.setItem('theme', this.isDarkTheme ? 'dark' : 'light');
+        } catch {
+            // The selected theme still works on this page.
+        }
     }
 
     switchProfileImage(imageElement, newSrc, newAlt, filterStyle = 'none') {
@@ -296,13 +295,9 @@ class PortfolioApp {
         const mobileMenuToggle = document.getElementById('mobileMenuToggle');
 
         if (navMenu && mobileMenuToggle) {
-            if (this.isMenuOpen) {
-                navMenu.style.display = 'flex';
-                mobileMenuToggle.classList.add('active');
-            } else {
-                navMenu.style.display = 'none';
-                mobileMenuToggle.classList.remove('active');
-            }
+            navMenu.classList.toggle('open', this.isMenuOpen);
+            mobileMenuToggle.classList.toggle('active', this.isMenuOpen);
+            mobileMenuToggle.setAttribute('aria-expanded', String(this.isMenuOpen));
         }
     }
 
@@ -415,10 +410,6 @@ class PortfolioApp {
             scrollObserver.observe(element);
         });
 
-        // Parallax effect observer
-        this.initParallaxScrollEffects();
-
-        // Progressive project card animations
         this.initProjectCardAnimations();
     }
 
@@ -442,39 +433,6 @@ class PortfolioApp {
                 return (i + 1) * 150; // 150ms between each staggered element
             }
         }
-        return 0;
-    }
-
-    initParallaxScrollEffects() {
-        // Enhanced parallax effects
-        const parallaxElements = document.querySelectorAll('.parallax-slow, .parallax-medium, .parallax-fast');
-
-        const parallaxObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    window.addEventListener('scroll', () => this.updateParallaxElement(entry.target));
-                }
-            });
-        }, { rootMargin: '0px 0px -100px 0px' });
-
-        parallaxElements.forEach(element => {
-            parallaxObserver.observe(element);
-        });
-    }
-
-    updateParallaxElement(element) {
-        const rect = element.getBoundingClientRect();
-        const speed = this.getParallaxSpeed(element);
-        const yPos = rect.top * speed;
-
-        // Apply transform with GPU acceleration
-        element.style.transform = `translate3d(0, ${yPos}px, 0)`;
-    }
-
-    getParallaxSpeed(element) {
-        if (element.classList.contains('parallax-slow')) return -0.2;
-        if (element.classList.contains('parallax-medium')) return -0.4;
-        if (element.classList.contains('parallax-fast')) return -0.6;
         return 0;
     }
 
@@ -594,6 +552,7 @@ class PortfolioApp {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     const target = entry.target;
+                    counterObserver.unobserve(target);
                     const finalValue = target.textContent;
 
                     // Animate only numeric values
@@ -807,7 +766,9 @@ class PortfolioApp {
     async loadProjects() {
         try {
             const response = await fetch('./assets/config/projects.json');
+            if (!response.ok) throw new Error('Project data unavailable');
             const data = await response.json();
+            if (!Array.isArray(data.projects)) throw new Error('Invalid project list');
             this.projects = data.projects;
             this.categories = data.categories || [
                 { id: "all", name: "All", icon: "fas fa-th-large", visible: true },
@@ -858,12 +819,8 @@ class PortfolioApp {
                     button.textContent = category.name;
                 }
 
-                button.addEventListener('click', (e) => {
-                    // Remove active class from all buttons
-                    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-                    // Add active class to clicked button
-                    e.target.classList.add('active');
-                    // Filter projects
+                button.addEventListener('click', () => {
+                    this.setActiveFilter(button);
                     this.filterProjects(category.id);
                 });
 
@@ -915,15 +872,14 @@ class PortfolioApp {
             `<span class="tag">${tech}</span>`
         ).join('');
 
-        // Default image if none provided
-        const projectImage = project.image || 'assets/default-project.png';
+        const projectImage = project.image || './assets/ele/preview.png';
 
         // Generate buttons based on project configuration
         const buttons = this.generateProjectButtons(project);
 
         card.innerHTML = `
-            <img src="${projectImage}" alt="${project.title}" class="project-image parallax-slow" loading="lazy" 
-                 onerror="this.src='https://via.placeholder.com/400x200/1a1a2e/6366f1?text=${encodeURIComponent(project.title)}'">
+            <img src="${projectImage}" alt="${project.title}" class="project-image parallax-slow" loading="lazy"
+                 onerror="this.onerror=null; this.src='./assets/ele/preview.png'">
             <div class="project-content">
                 <div class="project-header">
                     <h3>${project.title}</h3>
@@ -1026,17 +982,7 @@ class PortfolioApp {
         submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
         submitBtn.disabled = true;
 
-        // Prepare form data for Netlify
-        const formData = new FormData(e.target);
-        const data = new URLSearchParams();
-
-        // Add form-name for Netlify
-        data.append('form-name', 'portfolio-contact');
-
-        // Add all form fields
-        for (const [key, value] of formData.entries()) {
-            data.append(key, value);
-        }
+        const data = new URLSearchParams(new FormData(e.target));
 
         // Submit to Netlify
         fetch('/', {
@@ -1048,27 +994,20 @@ class PortfolioApp {
         })
             .then(response => {
                 if (response.ok) {
-                    this.showNotification('Message sent successfully! I\'ll get back to you soon.', 'success');
-                    e.target.reset();
+                    window.location.assign(e.target.action);
                 } else {
                     throw new Error('Network response was not ok');
                 }
             })
             .catch((error) => {
                 console.error('Form submission failed:', error);
-                this.showNotification('❌ Failed to send message. Please try emailing me directly at rushiofficial1205@gmail.com', 'error');
+                this.showNotification('❌ Failed to send message. Please try emailing me directly at onlynikhilrathore@gmail.com', 'error');
             })
             .finally(() => {
                 // Restore button state
                 submitBtn.innerHTML = originalText;
                 submitBtn.disabled = false;
             });
-    }
-
-    // Remove EmailJS initialization since we're using Netlify forms
-    initializeEmailJS() {
-        // No longer needed with Netlify forms
-        console.log('Using Netlify forms for contact form submission');
     }
 
     showNotification(message, type = 'info') {
@@ -1086,6 +1025,7 @@ class PortfolioApp {
 
         const notification = document.createElement('div');
         notification.className = `notification ${type}`;
+        notification.setAttribute('role', type === 'error' ? 'alert' : 'status');
 
         // Always start at a reasonable top position (max 3 notifications visible)
         const maxTop = 20 + (2 * notificationHeight); // Max 3 notifications
@@ -1549,17 +1489,6 @@ class EnhancedFeatures {
                 document.body.classList.add('keyboard-navigation');
             }
 
-            if (e.key === 'Escape') {
-                // Close any open modals or menus
-                const mobileMenu = document.querySelector('.nav-menu');
-                if (mobileMenu && window.getComputedStyle(mobileMenu).display !== 'none') {
-                    // Close mobile menu
-                    const app = window.portfolioApp;
-                    if (app && app.isMenuOpen) {
-                        app.toggleMobileMenu();
-                    }
-                }
-            }
         });
 
         document.addEventListener('mousedown', () => {
@@ -1572,26 +1501,8 @@ class EnhancedFeatures {
         const skipLink = document.createElement('a');
         skipLink.href = '#main-content';
         skipLink.className = 'skip-link';
-        skipLink.textContent = '';
-        skipLink.style.cssText = `
-           
-        `;
-
-        skipLink.addEventListener('focus', () => {
-            skipLink.style.top = '6px';
-        });
-
-        skipLink.addEventListener('blur', () => {
-            skipLink.style.top = '-40px';
-        });
-
+        skipLink.textContent = 'Skip to main content';
         document.body.insertBefore(skipLink, document.body.firstChild);
-
-        // Add main content ID
-        const heroSection = document.getElementById('home');
-        if (heroSection) {
-            heroSection.id = 'main-content';
-        }
 
         // Improved focus indicators
         const focusStyles = `

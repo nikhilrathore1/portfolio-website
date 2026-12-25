@@ -911,31 +911,6 @@ body.loading .footer {
     z-index: 10;
 }
 
-.nav-logo::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 55px;
-    height: 55px;
-    /* width: inherit;
-    height: inherit; */
-    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
-    -webkit-mask: url('../assets/ele/letter_logo_gl.png') no-repeat center;
-    mask: url('../assets/ele/letter_logo_gl.png') no-repeat center;
-    -webkit-mask-size: contain;
-    mask-size: contain;
-    transition: all var(--transition-normal);
-    z-index: 2;
-    opacity: 0;
-    animation: logo-float 3s ease-in-out infinite 1.6s;
-}
-
-.nav-logo:hover::before {
-    transform: scale(1.15) rotate(10deg);
-    filter: drop-shadow(0 8px 25px rgba(99, 102, 241, 0.6));
-}
-
 @keyframes logo-entrance {
     0% {
         opacity: 0;
@@ -2842,28 +2817,6 @@ p.project-description {
     display: inline-block;
 }
 
-.footer-logo::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 35px;
-    height: 35px;
-    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
-    -webkit-mask: url('../assets/letter_logo.png') no-repeat center;
-    mask: url('../assets/letter_logo.png') no-repeat center;
-    -webkit-mask-size: contain;
-    mask-size: contain;
-    transition: all var(--transition-normal);
-    z-index: 2;
-    opacity: 0;
-}
-
-.footer-logo:hover::before {
-    transform: scale(1.05);
-    filter: drop-shadow(0 3px 10px rgba(99, 102, 241, 0.3));
-}
-
 .footer-logo .logo-text {
     font-family: var(--font-display);
     font-size: 1.5rem;
@@ -3063,12 +3016,6 @@ p.project-description {
     }
 
 
-
-    /* Mobile logo adjustments */
-    .nav-logo::before {
-        width: 40px;
-        height: 40px;
-    }
 
     .hero-content {
         margin: 17% auto;
@@ -3647,4 +3594,19 @@ p.project-description {
         width: 20px;
         height: 20px;
     }
+}
+
+.skip-link {
+    position: fixed;
+    left: 1rem;
+    top: 0;
+    transform: translateY(-110%);
+    padding: 0.75rem 1rem;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    z-index: 10001;
+}
+
+.skip-link:focus {
+    transform: translateY(0);
 }
