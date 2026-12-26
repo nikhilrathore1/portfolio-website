@@ -161,3 +161,24 @@ form.addEventListener('submit', async event => {
         statusText.textContent = 'Send message';
     }
 });
+
+const portrait = document.querySelector('.portrait');
+const tiltEnabled = matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+if (portrait) {
+    portrait.addEventListener('pointermove', event => {
+        if (!tiltEnabled.matches || event.pointerType === 'touch') return;
+        const bounds = portrait.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width;
+        const y = (event.clientY - bounds.top) / bounds.height;
+        portrait.style.setProperty('--pitch', (0.5 - y) * 8 + 'deg');
+        portrait.style.setProperty('--yaw', (x - 0.5) * 10 + 'deg');
+        portrait.style.setProperty('--px', x * 100 + '%');
+        portrait.style.setProperty('--py', y * 100 + '%');
+    });
+    const resetTilt = () => {
+        for (const key of ['--pitch', '--yaw', '--px', '--py']) portrait.style.removeProperty(key);
+    };
+    portrait.addEventListener('pointerleave', resetTilt);
+    portrait.addEventListener('pointercancel', resetTilt);
+    tiltEnabled.addEventListener('change', resetTilt);
+}
