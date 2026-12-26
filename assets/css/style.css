@@ -128,7 +128,7 @@ h3{font-size:clamp(1.7rem,2.8vw,2.6rem);margin:.7rem 0 1.1rem;line-height:1.14;l
 .tally meter::-webkit-meter-optimum-value{background:#694cd5}
 .tags{list-style:none;display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.35rem}
 .tags li{padding:.26rem .7rem;color:var(--soft);font:.85rem/1.65 Mono;border-radius:.5rem;background:var(--panel);border:1px solid var(--line)}
-.project .actions,#export{margin-top:1.6rem}
+.project .actions{margin-top:1.6rem}
 .about{grid-template-columns:.78fr 1.1fr;gap:10%}
 .portrait{background:#d2d8f3;border-radius:1.5rem;overflow:hidden;max-width:28rem}
 .portrait img{aspect-ratio:4/5;object-fit:cover;width:100%;object-position:50% 36%}

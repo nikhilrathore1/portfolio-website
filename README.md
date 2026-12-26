@@ -9,7 +9,7 @@ A static site built with HTML, CSS and JavaScript. Run `python -m http.server 80
 - Edit the introduction, projects, skills, résumé link and contact details in `index.html`. The homepage no longer reads the legacy projects JSON.
 - Theme and responsive layout rules live in `assets/css/style.css`. Navigation, the sample attendance register and form handling live in `assets/js/script.js`.
 - Drag the computer or focus it and use the arrow keys. The cover image loads first. On interaction, `assets/js/orbit.js` reads 72 Blender views from `assets/3d/orbit.bin`. Keep the cover and frame bundle together.
-- The attendance example uses sample data. Its CSV export runs locally.
+- The register on the homepage and the [SAMS demo](https://nikhilrathore-portfolio.netlify.app/attendance/) use separate fictional samples. The [Dart source and build instructions](examples/sams/) cover the full browser demo.
 
 ## Contact and deployment
 

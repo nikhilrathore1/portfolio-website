@@ -1,0 +1,9 @@
+name: sams_demo
+description: Standalone browser adaptation of the SAMS register and reports.
+publish_to: none
+environment:
+  sdk: ^3.7.0
+dependencies:
+  web: ^1.1.1
+dev_dependencies:
+  lints: ^5.1.1

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#143b34">
+  <meta name="description" content="Try SAMS with a fictional class. Mark attendance, revisit sessions and export a report directly from your browser.">
+  <title>SAMS | Class attendance</title>
+  <link rel="icon" href="register.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap line">
+    <div class="brand"><img width="34" height="34" src="register.svg" alt=""> SAMS <span>Demo</span></div>
+    <a href="/#projects">← Portfolio</a>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>This interactive register requires JavaScript.</noscript>
+  <div class="intro line">
+    <div><h1>Class attendance</h1><p>Fictional students only. Changes stay in this browser.</p></div>
+    <nav aria-label="View">
+      <button id="take" aria-pressed="true">Register</button>
+      <button id="review" aria-pressed="false">Reports</button>
+    </nav>
+  </div>
+  <div id="warning" role="alert" hidden></div>
+  <section class="controls" aria-label="Choose class">
+    <label>Course<select id="course"></select></label>
+    <label>Section<select id="section"></select></label>
+    <label id="dayLabel">Session date<input type="date" min="2000-01-01" id="day" required></label>
+  </section>
+  <div id="register">
+    <div class="card roster">
+      <div class="line title"><h2>Students <span id="size"></span></h2>
+        <button id="all" class="link">Mark all present</button>
+      </div>
+      <ul id="students"></ul>
+    </div>
+    <aside>
+      <section class="card summary">
+        <div class="line"><h2>Session summary</h2><span id="badge"></span></div>
+        <div class="numbers">
+          <div id="gauge"><strong id="rate"></strong></div>
+          <div class="stats" aria-live="polite">
+            <div><span class="dot"></span>Present <b id="present"></b></div>
+            <div><span class="dot red"></span>Absent <b id="absent"></b></div>
+          </div>
+        </div>
+        <button class="primary" id="save">Save attendance</button>
+        <div id="notice" role="status"></div>
+      </section>
+      <section class="card history"><h2>Saved sessions</h2><div id="previous"></div></section>
+    </aside>
+  </div>
+  <section id="reports" hidden>
+    <div class="line title"><div><h2>Attendance report</h2><p id="subtitle"></p></div>
+      <div class="downloads"><button id="csv" class="primary">Export CSV</button><button id="pdf">Print / Save PDF</button></div>
+    </div>
+    <div class="range">
+      <label>From<input type="date" min="2000-01-01" id="from"></label>
+      <label>To<input type="date" min="2000-01-01" id="to"></label>
+      <button id="clear">All dates</button>
+    </div>
+    <p id="empty" role="status"></p>
+    <table><thead><tr><th>Student</th><th>Present</th><th>Absent</th><th>Rate</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="hint">Only saved sessions count. CSV includes each date, with P for present and A for absent.</p>
+  </section>
+</main>
+<footer class="wrap line"><span>Adapted from SAMS by Sheikh Siam Najat · <a href="LICENSE.txt">MIT license</a></span>
+  <button id="reset" class="link">Reset demo</button></footer>
+</body>
+</html>
