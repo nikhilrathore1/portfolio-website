@@ -1,72 +1,20 @@
-# Nikhil Rathore — Portfolio
+# Nikhil Rathore | Developer portfolio
 
-My personal developer portfolio — a responsive, single-page site with dark/light theming, scroll animations, project showcase with category filtering, and a working contact form.
+[Visit the portfolio](https://nikhilrathore-portfolio.netlify.app/)
 
-<p align="left">
-  <img src="https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white" alt="HTML5">
-  <img src="https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white" alt="CSS3">
-  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black" alt="JavaScript">
-  <img src="https://img.shields.io/badge/Font_Awesome-528DD7?style=flat&logo=fontawesome&logoColor=white" alt="Font Awesome">
-  <img src="https://img.shields.io/badge/Netlify-00C7B7?style=flat&logo=netlify&logoColor=white" alt="Netlify">
-  <img src="https://img.shields.io/badge/license-MIT-green?style=flat" alt="License">
-</p>
+A static site built with HTML, CSS and JavaScript. Run `python -m http.server 8000` in the repository root and open [localhost](http://localhost:8000/). No build step is required.
 
-> **Live Site:** [nikhilrathore-portfolio.netlify.app](https://nikhilrathore-portfolio.netlify.app/)
+## Editing the site
 
-## Features
+- Edit the introduction, projects, skills, résumé link and contact details in `index.html`. The homepage no longer reads the legacy projects JSON.
+- Theme and responsive layout rules live in `assets/css/style.css`. Navigation, the sample attendance register and form handling live in `assets/js/script.js`.
+- Drag the computer or focus it and use the arrow keys. The cover image loads first. On interaction, `assets/js/orbit.js` reads 72 Blender views from `assets/3d/orbit.bin`. Keep the cover and frame bundle together.
+- The attendance example uses sample data. Its CSV export runs locally.
 
-- **Dark / Light theme** — toggle with smooth transition, persists via `localStorage`.
-- **Scroll animations** — elements reveal on scroll with staggered timing.
-- **Project cards** — loaded from `projects.json`, filterable by category, with live-demo and GitHub links.
-- **Contact form** — powered by Netlify Forms; redirects to a custom thank-you page.
-- **Responsive** — mobile-first layout with a hamburger menu and fluid typography.
-- **SEO & sharing** — Open Graph + Twitter Card meta tags, JSON-LD structured data, semantic HTML.
+## Contact and deployment
 
-## Tech Stack
+Publish the repository root on Netlify with form detection enabled. After deployment, check for `portfolio-contact` under Forms. Keep the static form name and hidden form-name value identical. The bot-field input is a honeypot.
 
-| Layer | Tools |
-|-------|-------|
-| Markup | HTML5, semantic elements |
-| Styling | Vanilla CSS (~3 600 lines), CSS custom properties, media queries |
-| Scripting | Vanilla JavaScript (ES6+), Intersection Observer, Fetch API |
-| Icons & Fonts | Font Awesome 6, Google Fonts (Inter and Space Grotesk) |
-| Forms | Netlify Forms |
-| Hosting | Netlify |
+A local static server does not process submissions. For local tests, mock the POST to / and verify validation, duplicate prevention, error recovery and navigation to `thank-you.html`. Configure email notifications separately in Netlify.
 
-## Run Locally
-
-Use a local server so the browser can load the project data. No build step is needed.
-
-```bash
-git clone https://github.com/nikhilrathore1/portfolio-website.git
-cd portfolio-website
-npx serve .
-```
-
-The static server previews the site locally. Message delivery requires a deployment with Netlify Forms enabled.
-
-## Project Structure
-
-```
-.
-├── index.html              # Main page
-├── thank-you.html          # Contact-form success page
-├── assets/
-│   ├── config/
-│   │   └── projects.json   # Project data (titles, links, tech)
-│   ├── css/
-│   │   └── style.css       # All styles
-│   ├── js/
-│   │   └── script.js       # All logic (theme, scroll, projects, form)
-│   ├── ele/                # Logos, SVGs, preview image
-│   └── projects/           # Project screenshots
-└── LICENSE
-```
-
-## License
-
-[MIT](LICENSE)
-
----
-
-Built by [Nikhil Rathore](https://github.com/nikhilrathore1)
+See LICENSE for site terms and the license files in `assets/fonts` for the bundled fonts.

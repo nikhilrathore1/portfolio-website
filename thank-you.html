@@ -1,59 +1,20 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Message Sent!</title>
-    <style>
-        body {
-            background-color: #0f172a;
-            /* Matches your dark theme */
-            color: white;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            box-sizing: border-box;
-            padding: 1rem;
-            margin: 0;
-            font-family: 'Inter', sans-serif;
-            text-align: center;
-        }
-
-        h1 {
-            font-size: 3rem;
-            margin-bottom: 10px;
-            color: #38bdf8;
-        }
-
-        p {
-            font-size: 1.2rem;
-            color: #94a3b8;
-        }
-
-        a {
-            margin-top: 30px;
-            padding: 12px 24px;
-            background: #38bdf8;
-            color: #0f172a;
-            text-decoration: none;
-            border-radius: 50px;
-            font-weight: bold;
-            transition: transform 0.2s;
-        }
-
-        a:hover {
-            transform: scale(1.05);
-        }
-    </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Message received | Nikhil Rathore</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="icon" href="/assets/ele/favicon.svg">
+    <script>try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}</script>
 </head>
-
-<body>
-    <h1>Message received</h1>
-    <p>Thanks for getting in touch. I'll get back to you shortly.</p>
-    <a href="./index.html">← Back to Portfolio</a>
+<body class="thanks">
+    <main class="wrap">
+        <a class="brand" href="/" aria-label="Nikhil Rathore home">NR<span>.</span></a>
+        <h1>Message received<span>.</span></h1>
+        <p>Thanks for getting in touch. I’ll reply to the email address you shared.</p>
+        <a class="btn primary" href="/">Back to portfolio</a>
+    </main>
 </body>
-
 </html>
