@@ -8,12 +8,50 @@ function refreshTheme() {
     theme.setAttribute('aria-label', light ? 'Use dark theme' : 'Use light theme');
     document.querySelector('meta[name="theme-color"]').content = light ? '#f8f8ff' : '#0b0b12';
 }
-theme.addEventListener('click', () => {
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+function changeTheme() {
     root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
     refreshTheme();
     try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+}
+let switching = false;
+theme.addEventListener('click', async () => {
+    if (switching) return;
+    if (reduced.matches || !document.startViewTransition ||
+        !CSS.supports('selector(::view-transition-new(root))')) {
+        changeTheme();
+        return;
+    }
+    const box = theme.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.style.setProperty('--origin', x + 'px ' + y + 'px');
+    root.style.setProperty('--radius', Math.ceil(radius) + 'px');
+    switching = true;
+    root.classList.add('switching');
+    try {
+        await document.startViewTransition(changeTheme).finished;
+    } finally {
+        root.classList.remove('switching');
+        switching = false;
+    }
 });
 refreshTheme();
+
+// Animate once on entry. Content stays visible even without observer support.
+if ('IntersectionObserver' in window && !reduced.matches) {
+    const reveal = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            reveal.unobserve(entry.target);
+            if (!reduced.matches && entry.boundingClientRect.top > 0) {
+                entry.target.classList.add('arrive');
+            }
+        }
+    });
+    document.querySelectorAll('.project, .about > div, .contact > *').forEach(el => reveal.observe(el));
+}
 
 const menu = document.querySelector('#navMenu');
 const toggle = document.querySelector('#mobileMenuToggle');

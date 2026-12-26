@@ -224,3 +224,35 @@ footer{justify-content:space-between;padding-block:1.7rem;color:var(--soft);font
     html{scroll-behavior:auto}
     *,*::after,*::before{animation:none!important;transition:none!important}
 }
+
+/* The base portrait keeps the layout stable in both themes. */
+.portrait{position:relative}
+.portrait .daylight{position:absolute;inset:0;height:100%;opacity:0}
+[data-theme=light] .daylight{opacity:1}
+@media (prefers-reduced-motion:no-preference){
+    .switching::view-transition-old(root),.switching::view-transition-new(root){
+        animation:none;mix-blend-mode:normal
+    }
+    .switching::view-transition-new(root){animation:theme-wave .68s cubic-bezier(.45,0,.16,1) both}
+    @keyframes theme-wave{
+        from{clip-path:circle(0px at var(--origin))}
+        to{clip-path:circle(var(--radius) at var(--origin))}
+    }
+    @keyframes rise{from{opacity:0;translate:0 20px}to{opacity:1;translate:0 0}}
+    .intro > *, .studio, .arrive{animation:rise .62s cubic-bezier(.19,1,.32,1) backwards}
+    .intro h1,.about .arrive + .arrive,.contact form.arrive{animation-delay:65ms}
+    .intro .role,.studio{animation-delay:120ms}
+    .intro .summary{animation-delay:170ms}
+    .intro .actions{animation-delay:215ms}
+    .intro .social{animation-delay:260ms}
+    .arrive:focus-within{animation:none}
+    .portrait img{transition:scale .75s ease}
+    :root:not(.switching) .portrait .daylight{transition:opacity .52s ease,scale .75s ease}
+    #themeToggle svg{transition:rotate .45s ease}
+    [data-theme=light] #themeToggle svg{rotate:30deg}
+    @media (hover:hover){
+        .portrait:hover img{scale:1.045}
+        .btn:hover,.social a:hover{transform:translateY(-3px)}
+        .btn:active{transform:translateY(0)}
+    }
+}
