@@ -277,3 +277,15 @@ footer{justify-content:space-between;padding-block:1.7rem;color:var(--soft);font
     }
     .portrait:hover::after{opacity:1}
 }
+
+/* Continue the existing type, borders, and accent palette in longer sections. */
+.case-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem;margin-top:2.4rem}
+.detail-card{min-width:0;padding:clamp(1.2rem,3vw,2.25rem);border:1px solid var(--line);background:var(--panel);border-radius:1.15rem}
+.detail-card h3{font-size:clamp(1.38rem,2.35vw,2rem);margin:.8rem 0}
+.detail-card p+p{margin-top:1rem}
+.detail-card b{color:var(--fg)}
+.detail-link{display:inline-block;margin-top:1.25rem;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:.22rem}
+.credential-list article{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-top:1px solid var(--line);padding:1.25rem 0}
+.credential-list h3{font-size:clamp(1.25rem,2.5vw,1.8rem);margin:0 0 .33rem;text-wrap:wrap}
+.credential-list article:last-child{border-bottom:1px solid var(--line)}
+@media(max-width:680px){.case-grid{grid-template-columns:minmax(0,1fr)}.credential-list article{align-items:start}.credential-list article .mono{flex-shrink:0}}

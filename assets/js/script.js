@@ -50,7 +50,7 @@ if ('IntersectionObserver' in window && !reduced.matches) {
             }
         }
     });
-    document.querySelectorAll('.project, .about > div, .contact > *').forEach(el => reveal.observe(el));
+    document.querySelectorAll('.project, .about > div, .contact > *, .detail-card, .credential-list article').forEach(el => reveal.observe(el));
 }
 
 const menu = document.querySelector('#navMenu');

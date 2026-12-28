@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'dart:js_interop';
-import 'package:web/web.dart' as web;
+// ignore_for_file: deprecated_member_use
+import 'dart:html' as web;
 import 'register.dart';
 import 'web_file_saver.dart';
 
@@ -16,36 +16,36 @@ bool reviewing = false;
 bool temporary = false;
 List<String> range = [];
 
-web.HTMLElement el(String id) =>
-    web.document.getElementById(id)! as web.HTMLElement;
-web.HTMLButtonElement button(String id) => el(id) as web.HTMLButtonElement;
-web.HTMLSelectElement select(String id) => el(id) as web.HTMLSelectElement;
-web.HTMLInputElement input(String id) => el(id) as web.HTMLInputElement;
+web.HtmlElement el(String id) =>
+    web.document.getElementById(id)! as web.HtmlElement;
+web.ButtonElement button(String id) => el(id) as web.ButtonElement;
+web.SelectElement select(String id) => el(id) as web.SelectElement;
+web.InputElement input(String id) => el(id) as web.InputElement;
 void on(
-  web.HTMLElement target,
+  web.HtmlElement target,
   void Function() action, [
   String event = 'click',
 ]) {
-  target.addEventListener(event, ((web.Event e) => action()).toJS);
+  target.addEventListener(event, (web.Event e) => action());
 }
 
-web.HTMLElement child(
-  web.HTMLElement root,
+web.HtmlElement child(
+  web.HtmlElement root,
   String tag,
   String text, [
   String css = '',
 ]) {
-  final node = web.document.createElement(tag) as web.HTMLElement;
-  node.textContent = text;
+  final node = web.Element.tag(tag) as web.HtmlElement;
+  node.text = text;
   node.className = css;
-  root.appendChild(node);
+  root.append(node);
   return node;
 }
 
 void warn(String text) {
   el('warning')
-    ..textContent = text
-    ..hidden = text.isEmpty.toJS;
+    ..text = text
+    ..hidden = text.isEmpty;
 }
 
 String pretty(String key) {
@@ -74,7 +74,7 @@ bool discard() =>
 
 void persist() {
   try {
-    web.window.localStorage.setItem(storageKey, jsonEncode(book.sessions));
+    web.window.localStorage[storageKey] = jsonEncode(book.sessions);
     temporary = false;
     warn('');
   } catch (_) {
@@ -90,7 +90,7 @@ void save() {
   dirty = false;
   persist();
   summary();
-  el('notice').textContent =
+  el('notice').text =
       temporary ? 'Saved for this tab only.' : 'Saved in this browser.';
   history();
 }
@@ -98,19 +98,19 @@ void save() {
 void summary() {
   int present = marks.split('P').length - 1;
   int rate = (100 * present / marks.length).round();
-  el('present').textContent = '$present';
-  el('absent').textContent = '${marks.length - present}';
-  el('rate').textContent = '$rate%';
+  el('present').text = '$present';
+  el('absent').text = '${marks.length - present}';
+  el('rate').text = '$rate%';
   el('gauge').style.setProperty('--rate', '$rate%');
-  el('badge').textContent =
+  el('badge').text =
       dirty
           ? 'Unsaved'
           : saved
           ? 'Saved'
           : 'New';
-  button('save').textContent = saved ? 'Update session' : 'Save attendance';
+  button('save').text = saved ? 'Update session' : 'Save attendance';
   button('save').disabled = saved && !dirty;
-  el('notice').textContent =
+  el('notice').text =
       dirty
           ? 'Save to include changes in reports.'
           : saved
@@ -131,9 +131,9 @@ void change(String next) {
 }
 
 void roster() {
-  final list = el('students')..textContent = '';
+  final list = el('students')..text = '';
   final names = rosters[section];
-  el('size').textContent = names.length.toString();
+  el('size').text = names.length.toString();
   for (int i = 0; i < names.length; i++) {
     final row = child(list, 'li', '', 'line');
     final name = child(row, 'div', '', 'person');
@@ -155,7 +155,7 @@ void roster() {
 }
 
 void history() {
-  final previous = el('previous')..textContent = '';
+  final previous = el('previous')..text = '';
   final dates = book.days(course, section).reversed;
   if (dates.isEmpty) child(previous, 'p', 'Save a class to revisit it here.');
   for (final d in dates) {
@@ -196,10 +196,12 @@ void showSession() {
 }
 
 void choose() {
-  final next = input('day').value;
+  final next = input('day').value ?? '';
   if (!validDay(next) || next.compareTo(today) > 0) {
+    select('course').selectedIndex = course;
+    select('section').selectedIndex = section;
     input('day').value = date;
-    el('notice').textContent = 'Choose a date from 2000 through today.';
+    el('notice').text = 'Choose a date from 2000 through today.';
     return;
   }
   if (!discard()) {
@@ -208,17 +210,17 @@ void choose() {
     input('day').value = date;
     return;
   }
-  course = select('course').selectedIndex;
-  section = select('section').selectedIndex;
+  course = select('course').selectedIndex ?? 0;
+  section = select('section').selectedIndex ?? 0;
   date = next;
   showSession();
 }
 
 void report() {
-  final from = input('from').value, to = input('to').value;
+  final from = input('from').value ?? '', to = input('to').value ?? '';
   final invalid =
-      !input('from').validity.valid ||
-      !input('to').validity.valid ||
+      input('from').validity.valid != true ||
+      input('to').validity.valid != true ||
       (to.isNotEmpty && from.compareTo(to) > 0);
   range = invalid ? [] : book.days(course, section, from: from, to: to);
   final count = range.length;
@@ -228,17 +230,17 @@ void report() {
           : count == 1
           ? ' · ${pretty(range.first)}'
           : ' · ${pretty(range.first)} to ${pretty(range.last)}';
-  el('subtitle').textContent =
+  el('subtitle').text =
       '${courses[course]} · Section ${sections[section]} · $count saved ${count == 1 ? "session" : "sessions"}$span';
   el('empty')
-    ..hidden = range.isNotEmpty.toJS
-    ..textContent =
+    ..hidden = range.isNotEmpty
+    ..text =
         invalid
             ? 'Choose a valid date range ending today or earlier.'
             : 'No saved sessions in this range. Save attendance or choose other dates.';
-  el('rows').parentElement!.toggleAttribute('hidden', range.isEmpty);
+  el('rows').parent!.hidden = range.isEmpty;
   button('csv').disabled = button('pdf').disabled = range.isEmpty;
-  final body = el('rows')..textContent = '';
+  final body = el('rows')..text = '';
   if (range.isEmpty) return;
   for (final item in book.report(course, section, range)) {
     final tr = child(body, 'tr', '');
@@ -253,8 +255,8 @@ void report() {
 
 void view(bool reports) {
   reviewing = reports;
-  el('register').hidden = el('dayLabel').hidden = reports.toJS;
-  el('reports').hidden = (!reports).toJS;
+  el('register').hidden = el('dayLabel').hidden = reports;
+  el('reports').hidden = (!reports);
   button('take').setAttribute('aria-pressed', '${!reports}');
   button('review').setAttribute('aria-pressed', '$reports');
   if (reports) report();
@@ -262,7 +264,7 @@ void view(bool reports) {
 
 void main() {
   try {
-    final raw = web.window.localStorage.getItem(storageKey);
+    final raw = web.window.localStorage[storageKey];
     if (raw != null) book = Register(today)..restore(jsonDecode(raw));
   } on FormatException {
     warn('Invalid demo records were ignored. Save a session to start fresh.');

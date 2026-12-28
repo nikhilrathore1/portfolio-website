@@ -5,9 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Nikhil Rathore | Developer Portfolio</title>
+    <title>Nikhil Rathore | Full-Stack Developer Portfolio, Indore</title>
     <meta name="description"
-        content="Nikhil Rathore - BTech Computer Science Student at Sushila Devi Bansal College (SDBCE). Passionate about Web Development, Cybersecurity, and Problem Solving.">
+        content="Nikhil Rathore, B.Tech CSE student and full-stack developer in Indore. Explore real-time vehicle tracking, SAMS attendance, technical skills, education, and certifications.">
     <meta name="keywords"
         content="Nikhil Rathore, SDBCE, BTech CSE, Web Developer, C++, Java, Python, Cybersecurity, Portfolio, Student Developer, Indore">
     <meta name="author" content="Nikhil Rathore">
@@ -108,7 +108,7 @@
                     <p class="eyebrow">Hello, I’m</p>
                     <h1 id="intro">Nikhil<br><span>Rathore.</span></h1>
                     <p class="role">Full-stack developer<span class="caret" aria-hidden="true"></span></p>
-                    <p class="summary">I’m a computer science student building web and mobile apps, including a live bus tracker and a classroom attendance tool.</p>
+                    <p class="summary">I’m a computer science student building web and mobile apps, including a bus tracking demo and a classroom attendance tool.</p>
                     <div class="actions">
                         <a class="btn primary" href="#projects"><svg><use href="#grid"/></svg>View projects</a>
                         <a class="btn" href="#contact"><svg><use href="#mail"/></svg>Get in touch</a>
@@ -167,8 +167,8 @@
                 </div>
                 <div>
                     <p class="mono">Classroom tools</p>
-                    <h3>Student attendance manager</h3>
-                    <p>Try the quick register here, or open the SAMS web demo to edit sessions, check attendance by date and export reports. It uses fictional students and saves changes in your browser.</p>
+                    <h3>SAMS — Student Attendance Management System</h3>
+                    <p>Try the quick register here, or open the SAMS web demo to edit sessions, check attendance by date and export reports. This Dart browser adaptation of the MIT-licensed SAMS project uses fictional students and saves changes in your browser. The original project is by Sheikh Siam Najat.</p>
                     <ul class="tags"><li>Dart</li><li>Browser storage</li></ul>
                     <div class="actions">
                         <a class="btn primary small" href="/attendance/">Open attendance demo</a>
@@ -176,29 +176,83 @@
                     </div>
                 </div>
             </article>
+            <div class="case-grid" aria-label="Project case studies">
+                <article class="detail-card">
+                    <p class="mono">Vehicle tracking case study</p>
+                    <h3>From route data to a trip plan</h3>
+                    <p>Commuters need to find the right stop and see when their bus will arrive. The Next.js demo combines route and stop search, scheduled departures in IST, and a Leaflet map with simulated vehicle positions.</p>
+                    <p><b>Technical decisions:</b> TypeScript for data contracts, optional HTTP and WebSocket feeds, local favorites and an offline fallback. The default demo runs without an operational fleet backend.</p>
+                    <a class="detail-link" href="https://github.com/nikhilrathore1/real-time-vehicle-tracking-system">Explore architecture and source →</a>
+                </article>
+                <article class="detail-card">
+                    <p class="mono">SAMS case study</p>
+                    <h3>From a class register to reports</h3>
+                    <p>Teachers need to record attendance, revisit dated sessions, and review each student’s attendance rate. The browser demo separates records by course, section and date.</p>
+                    <p><b>Technical decisions:</b> Dart, local persistence, validated dates, CSV generation and a printable summary. It intentionally uses fictional records without Firebase, authentication or shared storage.</p>
+                    <a class="detail-link" href="/attendance/">Try the register and reports →</a>
+                </article>
+            </div>
         </section>
         <section class="wrap section about" id="about" aria-labelledby="bio">
             <div class="portrait">
-                <img loading="lazy" src="assets/3d/portrait-0.webp" width="793" height="992" alt="3D illustration of Nikhil Rathore">
-                <img loading="lazy" class="daylight" src="assets/3d/portrait-1.webp" width="793" height="992" alt="">
+                <img loading="lazy" src="assets/ele/profile_pic.png" width="1871" height="2048" alt="Nikhil Rathore">
+                <img loading="lazy" class="daylight" src="assets/ele/profile2.jpg" width="1401" height="1920" alt="">
             </div>
             <div>
                 <p class="eyebrow">About me</p>
                 <h2 id="bio">Behind the code<span>.</span></h2>
                 <p>I’m studying Computer Science and Engineering at Sushila Devi Bansal College in Indore. I expect to graduate in 2027.</p>
                 <p>I like working on both sides of an app. For the bus tracker, that meant figuring out how to show a moving vehicle on a map and how to turn location updates into useful arrival times.</p>
+                <div class="actions"><a class="btn small" href="#experience">Experience &amp; education</a><a class="btn small" href="#credentials">Certifications</a></div>
                 <div class="skills">
                     <div><b>Frontend</b>JavaScript, React, HTML, CSS</div>
                     <div><b>Backend</b>Node.js, Express, MongoDB, MySQL</div>
-                    <div><b>Languages &amp; tools</b>Java, C++, Python, Git</div>
+                    <div><b>Languages &amp; tools</b>Java, C++, Python, SQL, Git, Postman</div>
+                    <div><b>Mobile &amp; maps</b>Flutter, Firebase, Leaflet, WebSockets, PWAs</div>
                 </div>
+            </div>
+        </section>
+        <section class="wrap section" id="experience" aria-labelledby="experienceTitle">
+            <p class="eyebrow">Experience &amp; education</p>
+            <h2 id="experienceTitle">Learning by doing<span>.</span></h2>
+            <div class="case-grid">
+                <article class="detail-card">
+                    <p class="mono">Expected graduation · 2027</p>
+                    <h3>B.Tech Computer Science &amp; Engineering</h3>
+                    <p>Sushila Devi Bansal College of Engineering, Indore. Coursework includes data structures, databases, operating systems, computer networks and software engineering.</p>
+                </article>
+                <article class="detail-card">
+                    <p class="mono">Campus experience</p>
+                    <h3>Peer mentoring &amp; team leadership</h3>
+                    <p>Supported peers with academics and placement preparation, coordinated campus activities and presented project ideas to college authorities.</p>
+                </article>
+                <article class="detail-card">
+                    <p class="mono">Independent project experience</p>
+                    <h3>Project coordination</h3>
+                    <p>Worked on gathering requirements, project communication, delivery and resolving issues from feedback.</p>
+                </article>
+                <article class="detail-card">
+                    <p class="mono">Academic project</p>
+                    <h3>ActivityHub</h3>
+                    <p>Designed a platform for creating and managing activity groups with authentication, WebSocket-based chat and responsive interfaces.</p>
+                    <ul class="tags"><li>React</li><li>Node.js</li><li>MongoDB</li><li>WebSockets</li></ul>
+                </article>
+            </div>
+        </section>
+        <section class="wrap section" id="credentials" aria-labelledby="credentialsTitle">
+            <p class="eyebrow">Certifications &amp; achievements</p>
+            <h2 id="credentialsTitle">Keep building skills<span>.</span></h2>
+            <div class="credential-list">
+                <article><div><h3>Google Data Analytics Certificate</h3><p>Coursera · Data analysis, SQL and reporting</p></div><span class="mono">2024</span></article>
+                <article><div><h3>TCS iON Career Edge</h3><p>IT Primer and Interview &amp; Job Readiness</p></div><span class="mono">2025</span></article>
+                <article><div><h3>College-level mock interview</h3><p>Top performer, as listed on my résumé</p></div><span class="mono">2024</span></article>
             </div>
         </section>
         <section class="wrap section contact" id="contact" aria-labelledby="talk">
             <div>
                 <p class="eyebrow">Contact</p>
                 <h2 id="talk">Let’s talk<span>.</span></h2>
-                <p>Have a project in mind or a developer role to discuss? Send me a message or email me directly.</p>
+                <p>I’m exploring internships and entry-level developer roles. For project collaboration or an interview opportunity, send me a message or email me directly.</p>
                 <address>
                     <a href="mailto:onlynikhilrathore@gmail.com"><svg><use href="#mail"/></svg>onlynikhilrathore@gmail.com</a>
                     <a href="https://linkedin.com/in/nikhilrathore14" target="_blank" rel="noopener"><svg><use href="#linkedin"/></svg>LinkedIn</a>

@@ -18,7 +18,7 @@ Only the session dates, course and section indexes and P/A marks are stored unde
 
 ## Build and check
 
-Run from `examples/sams` with the Dart SDK (tested with 3.8.1).
+Run from `examples/sams` with Dart SDK 3.8.1 (no external packages required).
 
 ```sh
 dart pub get
